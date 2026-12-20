@@ -1,0 +1,5 @@
+'AB.Paper.sharp' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'AB.Paper.mixed' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'AB.Paper.seven' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'AB.Paper.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AB.Paper.mixedLower' depends on axioms: [propext, Classical.choice, Quot.sound]

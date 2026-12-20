@@ -1,0 +1,543 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=30mm,top=29mm,bottom=30mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage{hyperref}
+\definecolor{link}{RGB}{13,70,103}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+  pdftitle={The Aharoni-Berger rainbow matching conjecture for seven matchings},
+  pdfauthor={Lide Su},pdfsubject={Extremal combinatorics and rainbow matchings}}
+\urlstyle{same}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\makeatletter
+\def\ps@running{\let\@oddfoot\@empty\let\@evenfoot\@empty
+  \def\@oddhead{\vbox{\hbox to\textwidth{\small\scshape Lide Su\hfil Rainbow matchings in seven colours\hfil\upshape\thepage}\vskip4pt\hrule height .35pt}}\let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{running}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\pal}{P}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\diag}{\mathcal D}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\case}[1]{\textup{\textbf{#1}}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries The Aharoni--Berger rainbow matching\\[4pt] conjecture for seven matchings\par}
+\vspace{13pt}
+{\large Lide Su\par}
+\vspace{4pt}
+{\small Xinjiang University, Urumqi, China\\
+\href{mailto:20231302821@stu.xju.edu.cn}{20231302821@stu.xju.edu.cn}
+\quad\textperiodcentered\quad
+\href{https://orcid.org/0009-0009-5473-4222}{ORCID 0009-0009-5473-4222}\par}
+\vspace{6pt}
+{\small 20 December 2026\quad\textperiodcentered\quad
+\href{https://doi.org/10.5281/zenodo.25450205}{Zenodo 10.5281/zenodo.25450205}\par}
+\end{center}
+\begin{abstract}
+Every family of seven matchings of size at least eight in a bipartite multigraph has a full rainbow matching. The bound is sharp. The main step is a mixed-size result for six matchings. Three matchings of size six and three of size seven suffice, whereas two matchings of size seven and four of size six need not suffice. Applied after an edge is chosen, this result forces each incident vertex of a putative counterexample to have degree at least five. Counting the colours missing at neighbouring vertices then reduces the problem to three further finite assertions. The proof uses 308 search certificates checked in Lean~4 with native Boolean evaluation. Neither shore of the original graph has a prescribed size.
+\end{abstract}
+\smallskip
+\noindent{\small\textit{Keywords.} Rainbow matching, bipartite multigraph, partial transversal, computer-assisted proof.}\par
+
+\section{Introduction}\label{sec:intro}
+
+Let $M_1,\ldots,M_n$ be matchings between two sets $X$ and $Y$. Think of $i$ as a colour. Two colours may use exactly the same pairs, and choosing a pair also specifies its colour. A \emph{full rainbow matching} consists of one edge of each colour with all left endpoints distinct and all right endpoints distinct. Write $f(n)$ for the least $s$ such that $\abs{M_i}\ge s$ for every $i$ guarantees a full rainbow matching. Aharoni and Berger~\cite{AB} conjectured that $f(n)=n+1$ for $n\ge2$.
+
+\begin{theorem}\label{main}
+In a bipartite multigraph, any seven matchings of size at least eight have a full rainbow matching. In particular, $f(7)=8$.
+\end{theorem}
+
+For the lower bound, take six copies of the identity matching on $\mathbb Z/7\mathbb Z$ and one copy of the matching $i\mapsto i+1$. Choosing the shift edge $(i,i+1)$ forbids the two identity edges indexed by $i$ and $i+1$. Only five remain for six colours. The same example with $n-1$ identity colours works for every $n\ge2$.
+
+An elementary difficulty with the upper bound already appears at the first choice. Fixing an edge and deleting its two endpoints can reduce \emph{every} other matching from eight edges to six. Even knowing $f(6)=7$ leaves a gap. How many of the six remaining colours must keep a seventh edge? The following answer drives the proof.
+
+\begin{theorem}\label{mixed}
+Six matchings, each of size at least six, have a full rainbow matching if at least three have size at least seven. The number three is best possible.
+\end{theorem}
+
+This mixed threshold yields a local restriction at every edge of a hypothetical counterexample to Theorem~\ref{main}. At least four other colours must pass through its endpoints on two different edges. In particular, a vertex of degree five has five distinct neighbours, each of which sees all five colours of the vertex. The restriction is strong enough to rule out, by counting alone, an instance with ten vertices on each shore.
+
+\paragraph{Proof map.}
+The letters in the diagram refer to the four finite assertions of Table~\ref{tab:cases}. Each arrow indicates where the assertion is used. The $10\times10$ case requires only the degree restrictions and counting.
+\[
+\begin{array}{rcl}
+\case B &\longrightarrow& \text{mixed threshold}\ \longrightarrow\ 
+  \text{crossing colours and support bounds}\\
+ & &\hspace{32mm}\downarrow\\[-2pt]
+\case C,\ \case D &\longrightarrow& \text{exclude }9\times10\text{ and }9\times9\ \longrightarrow\
+ \text{one shore of size eight}\\
+ &&\hspace{32mm}\downarrow\\[-2pt]
+\case E &\longrightarrow& \text{exclude the remaining }11\times8\text{ board}
+ \ \longrightarrow\ f(7)=8
+\end{array}
+\]
+\noindent The \href{https://doi.org/10.5281/zenodo.25450205}{versioned supplement} includes a Python replay of one complete root. Section~\ref{sec:verify} explains the native evaluation used in the full proof.
+
+\paragraph{Relation to earlier work.}
+The Latin square motivation is visible by taking the rows and columns as the two shores and the positions of each symbol as a matching. Dropping one symbol in a Latin square of order $n+1$ gives $n$ matchings of size $n+1$. A rainbow in this family is a partial transversal of length $n$ avoiding the dropped symbol. General families need not arise from a Latin square, even if each matching is perfect.
+
+Aharoni, Charbit and Howard~\cite{ACH}, Kotlar and Ziv~\cite{KZ}, and Aharoni, Kotlar and Ziv~\cite{AKZ} obtained bounds for finite families. For instance, $\floor{5n/3}$ from~\cite{KZ} gives eleven at $n=7$, and $\ceil{3n/2}+1$ from~\cite{AKZ} gives twelve. Pokrovskiy~\cite{P} obtained $f(n)\le n+o(n)$. Munh\'a Correia, Pokrovskiy and Sudakov~\cite{MPS} gave a bound of $n+O(n^{3/4})$. More recently, Badalov~\cite[Theorem 1]{Bad1} obtained an excess of order $n^{2/3}$. His refinement~\cite[Theorem 2]{Bad2} gives the sufficient size
+$\lceil n+3n^{2/3}+(3+\varepsilon)n^{5/9}\rceil$ for fixed $\varepsilon>0$ and sufficiently large $n$.
+
+There is a more direct comparison at seven colours. If $n-k$ colours contain a common matching of size $n+1$ and the others each have size at least $n+1$, Badalov~\cite[Theorem 1]{Bad2} proves sufficiency under $n+1>\floor{(k+1)^2/4}$. For $n=7$ and $k=4$, this covers three colours sharing eight edges, since $8>6$. Theorem~\ref{main} allows arbitrary overlaps.
+
+The number of colours is essential. For every $\Delta\ge2$, Wdowinski~\cite[Theorem 7(2)]{W} constructs a properly edge-coloured bipartite graph of maximum degree $\Delta$ with at least $\Delta+1$ edges of each colour and no full rainbow matching. In that setting the number of colours can exceed $\Delta$.
+
+Uyar's preprint~\cite[Theorems 2.1 and 2.2, Section 3]{U} gives the exact values through six colours and examines several mixed-size problems. Section 4 of that preprint reports exploratory computations for seven colours. The use of a diagonal reference matching, a partial rainbow meeting the diagonal, new vertex labels and cover certificates follows the approach of~\cite[Section 3.2]{U}. We use different size requirements after fixing an edge. They lead to the degree and support restrictions in Section~\ref{sec:structure}. The search also maximizes a score over partial rainbows and uses a vertex extension lemma to justify reducing some rectangles to squares. The verification archive includes its own proofs of the required smaller cases.
+
+\paragraph{Conventions.}
+A tuple of sizes gives lower bounds up to permuting the colours. We can always truncate to the indicated sizes. The \emph{support} on a shore consists of the vertices incident with at least one retained edge. An $a\times b$ board means support sizes at most $a$ and $b$, in either order unless an orientation is fixed. A cell $(x,y)$ has multiplicity $\mu(x,y)$ equal to the number of colours using it. Each colour occupies distinct rows and distinct columns. A \emph{labelled edge} specifies a colour as well as a cell.
+
+\section{Four finite assertions and a sharp obstruction}\label{sec:four}
+
+The following proposition isolates all computations needed for the two upper bounds. The letters are the identifiers in the verification archive. The last entry in each tuple specifies the reference matching in the search.
+
+\begin{proposition}[Finite assertions]\label{finite}
+Each row of Table~\ref{tab:cases} guarantees a full rainbow matching under the restrictions in that row.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\caption{The four assertions. A cap applies to all colours together.}\label{tab:cases}
+\smallskip
+\begin{tabular}{clcc}
+\toprule
+Case & Matching sizes & Board & Multiplicity cap\\
+\midrule
+\case{B}&$(6,6,6,7,7,7)$&$13\times13$& none\\
+\case{C}&$(6,6,6,6,7,8)$&$9\times8$& none\\
+\case{D}&$(6,6,6,6,7,7)$&$8\times8$& $3$\\
+\case{E}&$(8,8,8,8,8,8,8)$&$11\times8$& none\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sections~\ref{sec:roots}--\ref{sec:cert} prove Proposition~\ref{finite} by a finite computation. We first give the deductions from it. In particular, the dimensions in row \case{B} impose no restriction on Theorem~\ref{mixed}.
+
+\begin{lemma}[Compression]\label{compression}
+Let $q\ge1$ and $k,m\ge0$ be integers. Suppose the total size of the matchings is less than $(q+1)(k+1)$, each matching has at most $m+1$ edges and $km<q$. The vertices on either shore can be assigned $q$ labels so that every matching uses distinct labels on that shore.
+\end{lemma}
+\begin{proof}
+Work on the finite support. Isolated vertices, even infinitely many, can all receive the same label afterwards. On one shore join two vertices if some matching uses both. In any set of more than $q$ vertices at least one belongs to at most $k$ matchings, by the incidence bound. It has at most $km$ neighbours in the set. Remove it, repeat until at most $q$ vertices remain, and give the remaining vertices distinct labels. In reverse order each removed vertex has a label available. Apply the same argument on the other shore.
+\end{proof}
+
+A rainbow in the labelled instance lifts by selecting the corresponding original edges. Merging vertices may increase cell multiplicities, so we apply this operation to \case{B}, where there is no cap.
+
+\begin{proof}[Proof of Theorem~\ref{mixed} assuming Proposition~\ref{finite}]
+Truncate to the sizes in \case{B}. There are $39<14\cdot3$ incidences on each shore. Apply Lemma~\ref{compression} with $(q,k,m)=(13,2,6)$ and use \case{B}.
+
+For sharpness, split each shore into blocks of sizes four and three. On the four-point block let $I$ and $S$ be the identity and the cyclic shift by one. On the three-point block let $J$ be the identity and let $P$ consist of $(0,1)$ and $(1,2)$ in local coordinates. Use the six colours in the following array.
+\[
+\begin{array}{c|cc|c}
+\text{number of colours}&\text{four-point block}&\text{three-point block}&\text{size}\\ \hline
+3&S&P&6\\
+1&I&P&6\\
+2&I&J&7
+\end{array}
+\]
+Four disjoint choices on the first block would form a perfect matching in the union of $I$ and $S$. This union is an eight-cycle, whose only perfect matchings are $I$ and $S$. Each is available in only three colours. Thus at most three choices lie on this block. The other block would have to supply three choices. Its last row forces the last identity edge, and working backwards forces all of $J$. Only two colours supply identity edges there.
+\end{proof}
+
+The example also explains the cap in \case{D}. It fits on a $7\times7$ board and both cells of $P$ have multiplicity four. Thus even increasing the cap in \case{D} by one makes that assertion false.
+
+
+\section{The support of a seven-colour counterexample}\label{sec:structure}
+
+Assume Proposition~\ref{finite} throughout this section. Suppose seven matchings of size eight have no full rainbow. Discard isolated vertices. At a vertex $x$ write $\pal(x)$ for the set of colours present and $d(x)=\abs{\pal(x)}$ for its degree, counting parallel edges. The sum of the degrees on either shore is $56$.
+
+\begin{lemma}[Crossing colours]\label{cross}
+For every occupied cell $xy$ we have
+\begin{equation}\label{eq:cross}
+ \abs{\pal(x)\cap\pal(y)}-\mu(x,y)\ \ge\ 4.
+\end{equation}
+Consequently $5\le d(x)\le7$, each shore has between eight and eleven vertices, and $\mu(x,y)\le3$. A vertex of degree five has five distinct neighbours $y$, all satisfying $\pal(x)\subseteq\pal(y)$.
+\end{lemma}
+\begin{proof}
+Reserve an edge of one colour at $xy$. A remaining colour loses two edges on deletion of $x,y$ exactly when it uses both vertices but does not use the cell $xy$. The left side of~\eqref{eq:cross} counts these colours. If there were at most three, all six remaining colours would have size at least six and at least three would have size at least seven. Theorem~\ref{mixed} would extend the reserved edge. The degree and multiplicity bounds follow from~\eqref{eq:cross} and $\mu(x,y)\ge1$ on occupied cells. The support bounds follow from $8\le\abs X,\abs Y$ and $5\abs X,5\abs Y\le56$. At a vertex of degree five equality is forced in
+\[
+ 5\ge \abs{\pal(x)\cap\pal(y)}\ge 4+\mu(x,y)\ge5.
+\]
+\end{proof}
+
+A colour is absent at precisely $s-8$ vertices on a shore of size $s$. When a vertex $x$ has degree five, denote its two missing colours by $a,b$. Lemma~\ref{cross} says that each neighbour can miss only colours from $\{a,b\}$.
+
+\begin{lemma}\label{eleven}
+If one shore has eleven vertices, the other has eight.
+\end{lemma}
+\begin{proof}
+On the eleven-vertex shore ten vertices have degree five and one has degree six. A degree-five vertex on the opposite shore would have at least four neighbours of degree five. They would all miss the same two colours as that vertex. Each colour is absent only three times on the eleven-vertex shore, a contradiction. Thus the opposite shore has minimum degree six and size at most nine.
+
+If its size were nine, its degrees would be six at seven vertices and seven at two. For a degree-five vertex on the first shore, the only possible neighbours would be the two vertices of degree seven and the unique vertices missing $a$ and $b$, respectively. Four possibilities do not accommodate five distinct neighbours.
+\end{proof}
+
+\begin{lemma}\label{tenten}
+The two shores cannot both have size ten.
+\end{lemma}
+\begin{proof}
+On a ten-vertex shore let $h$ be the number of vertices of degree seven. The numbers of vertices of degrees five, six and seven are
+\[
+                 4+h,\quad 6-2h,\quad h,
+\]
+by summing the degrees. Take a left vertex $x$ of degree five. The five colours of $\pal(x)$ contribute ten omissions on the right. None occurs among the five neighbours of $x$. Each of the five remaining right vertices can account for at most two omissions, so all five account for exactly two and have degree five.
+
+Now suppose a right vertex $y$ has degree six and misses colour $i$. At least one left vertex of degree five sees $i$, since only two left vertices miss $i$. Taking this vertex as $x$, we have $y\notin N(x)$, forcing $d(y)=5$. Interchanging shores excludes degree six on both sides. Thus each shore has seven vertices of degree five and three of degree seven.
+
+Every degree-five vertex has at least two degree-five neighbours, which must have its own palette. Each five-colour palette occurs at most twice on either shore, by counting the omissions of any colour outside it. If a palette occurs on the left it therefore occurs twice on the right, and applying the same argument in reverse gives exactly two occurrences on the left. This partitions seven vertices into pairs.
+\end{proof}
+
+\begin{lemma}\label{nineten}
+The shore sizes cannot be nine and ten.
+\end{lemma}
+\begin{proof}
+Suppose a degree-five vertex $x$ has a neighbour $y$ of degree less than seven. Some colour missing at $y$ is also missing at $x$. Reserve $xy$ and delete the endpoints. The common missing colour keeps all eight edges. The other colour missing at $x$ keeps at least seven. Each of the other four colours keeps at least six. The residual support fits on a $9\times8$ board, so \case{C} extends $xy$.
+
+Hence every degree-five vertex must have five degree-seven neighbours. On the ten-vertex shore a degree-five vertex exists, and there are at most three vertices of degree seven by the degree count in Lemma~\ref{tenten}. The nine-vertex shore must then have at least five vertices of degree seven. If all its other degrees were at least six, the sum would be at least $5\cdot7+4\cdot6=59$. It too has a degree-five vertex, requiring five degree-seven neighbours on the ten-vertex shore.
+\end{proof}
+
+\begin{lemma}\label{ninenine}
+The two shores cannot both have size nine.
+\end{lemma}
+\begin{proof}
+After reserving an edge, the other six matchings fit on an $8\times8$ board. The multiplicity cap of three from Lemma~\ref{cross} survives deletion. If two remaining colours retained at least seven edges, \case{D} would extend the reserved edge. Consequently at least five colours lose two edges, improving the right side of~\eqref{eq:cross} to five.
+
+Every degree is now at least six. Each shore has two vertices of degree seven and seven of degree six. At any degree-six vertex the strengthened inequality forces six distinct neighbours, each seeing its entire palette. The opposite shore offers at most three such vertices, the two of degree seven and the unique vertex missing the same colour.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main} assuming Proposition~\ref{finite}]
+Truncate each matching to eight edges. By Lemmas~\ref{cross}--\ref{ninenine}, a counterexample has a shore of size eight and the other shore has size at most eleven. This contradicts \case{E}. The example in Section~\ref{sec:intro} proves sharpness.
+\end{proof}
+
+\begin{corollary}\label{eight}
+We have $9\le f(8)\le 10$. In any family of eight matchings, a prescribed labelled edge extends to a full rainbow whenever each of the other seven matchings has at least ten edges.
+\end{corollary}
+\begin{proof}
+Reserve the edge. Each remaining colour loses at most two edges, so Theorem~\ref{main} applies. The lower bound is the cyclic example in Section~\ref{sec:intro}.
+\end{proof}
+
+\section{From matchings to a finite list of roots}\label{sec:roots}
+
+We now turn to Proposition~\ref{finite}. A root is a particular partial rainbow together with its reference colour and its board parameters. The purpose of the root is to restrict \emph{every} further partial rainbow of the same colours. We explain first how to choose it, then why many roots require fewer vertices than their original boards.
+
+\subsection{The reference matching and a maximizing choice}
+
+In a row of Table~\ref{tab:cases}, truncate each matching to the given size and write $d$ for the last size. Number rows and columns starting at zero, putting the reference matching on $\diag=\{(i,i):0\le i<d\}$. A coordinate outside $[d]=\{0,\ldots,d-1\}$ is called external. The remaining $k$ colours are indexed by $0,\ldots,k-1$. A rainbow of all $k$ of these colours will be called a \emph{selection}.
+
+We use three smaller results from the range treated in~\cite[Theorems 2.1 and 2.2(3)]{U}. Each also has a proof in the archive.
+\begin{enumerate}
+\item Five matchings of size six have a full rainbow.
+\item Four matchings of sizes $(4,4,5,5)$ have a full rainbow.
+\item If four matchings of sizes exactly $(4,4,4,5)$ have no full rainbow, two of the first three have identical right supports. The corresponding assertion holds on the left.
+\end{enumerate}
+For the third fact, the obstruction description in~\cite{U} is stronger than needed. Our local proof uses a search for two coinciding short matchings on a board of side thirteen. We only need that size of board here. In \case{B}, \case{C} and \case{D}, the first fact gives a selection. In \case{E}, fix any edge of a non-reference colour. The other five non-reference colours each retain at least six edges, so this edge belongs to a selection.
+
+Suppose the full family is rainbow-free. Every selection meets every reference edge, since otherwise an untouched diagonal edge can be added. For any full or partial selection $F$ of the non-reference colours, let $e(F)$ count external endpoint occurrences and let $\ell(F)$ count cells $(i,i)$ with $i<d$. Choose a selection maximizing
+\begin{equation}\label{score}
+       w(F)=K e(F)+\ell(F),\qquad K=k-1 .
+\end{equation}
+The constant $K$ is fixed by the original row of Table~\ref{tab:cases}. It is unchanged for a partial selection, even after a colour is omitted. For a full selection the $2k-e(F)$ internal occurrences cover all $d$ labels, and each internal diagonal cell repeats a label. Hence $e(F)+\ell(F)\le 2k-d$. An external endpoint therefore outweighs all possible diagonal cells of an internal selection. The constants $K$ for \case{B}, \case{C}, \case{D}, \case{E} are $4,4,4,5$, respectively. Ties may be resolved arbitrarily.
+
+\subsection{A vertex that must be covered}
+
+An internal maximizing selection implies that every selection is internal. The next step is to show that even edges we have not selected have both endpoints inside the reference board. For \case{C} and \case{D}, it suffices to control one endpoint at a time.
+
+\begin{lemma}\label{hit}
+For matchings of sizes $(6,6,6,6,7)$, every incident vertex is covered by some full rainbow matching of these five colours.
+\end{lemma}
+\begin{proof}
+Fix any incident left vertex $x$. Before truncating, choose one edge incident with $x$ and retain it in its colour. Truncate each matching to the stated size. Now $x$ is still incident, the total size is exactly $31$, and a rainbow covering $x$ lifts to the original family. Suppose no such rainbow exists. Call the first four colours short. If only the long colour meets $x$, choose its edge there. Each short colour loses at most one edge, and the $(4,4,5,5)$ result completes the choice. Thus some short colour $z$ contains an edge $xy_z$.
+
+Fix this edge temporarily. The long colour retains at least five edges and each other short colour retains at least four. If any of those short colours retained five, the same four-colour result would apply. Thus every other short colour uses $x$ and $y_z$ on distinct edges. In particular, all four short colours meet $x$. Repeating the argument for each of them shows that the four neighbours $y_i$ of $x$ in the four short colours are distinct, and every short colour uses all four $y_i$.
+
+Delete $x,y_z$ and the colour $z$. For any two remaining short colours $i\ne j$, colour $i$ still uses $y_j$, while colour $j$ has lost $y_j$ with its edge at $x$. Their residual right supports therefore differ. The three short residual matchings have size four. Truncate the long one to five. The third smaller result now gives a rainbow, contrary to the choice of $x$. The right-vertex proof follows by transposition.
+\end{proof}
+
+There is also a way to use only the smaller results on bounded boards. On either shore the total number of incidences is $31<13\cdot3$. In the proof of Lemma~\ref{compression} we can use twelve labels, since a vertex in at most two matchings has at most $5+6=11$ neighbours in the auxiliary graph. Give the marked vertex a thirteenth label of its own. A rainbow covering this label lifts to one covering the marked vertex.
+
+\begin{lemma}\label{inside}
+In each row of Table~\ref{tab:cases}, if the maximizing selection is internal, all colours are supported on $[d]\times[d]$.
+\end{lemma}
+\begin{proof}
+In \case{C} and \case{D}, an external endpoint could be covered by a selection by Lemma~\ref{hit}, contradicting~\eqref{score}. In \case{E}, any individual non-reference edge belongs to a selection, as observed above.
+
+In \case{B} the five non-reference sizes are $(6,6,6,7,7)$. Fix any edge of a six-edge colour. The other four colours retain at least $(4,4,5,5)$, so this edge appears in a selection. Thus all three six-edge colours are internal. If a seven-edge colour now has an external edge, reserving it removes at most one edge from each six-edge colour and at most two from the other seven-edge colour. All four retain at least five edges. Again we obtain a selection with an external endpoint.
+\end{proof}
+
+
+\subsection{Counting the roots}\label{sec:marks}
+
+Write a selection as $(x_i,y_i)_{0\le i<k}$ in colour order. The $x_i$ are distinct, and the $y_i$ are distinct. Use $*$ for a symbol outside the colour set and record the following marks.
+\[
+\begin{array}{lll}
+ (i,*) &\text{if }x_i\ge d,&\text{an external row},\\
+ (*,j) &\text{if }y_j\ge d,&\text{an external column},\\
+ (i,j) &\text{if }x_i=y_j<d,&\text{a repeated internal label}.
+\end{array}
+\]
+Across all marks a colour index occurs at most once in the first position and at most once in the second. In particular, $(i,i)$ denotes a diagonal cell. The symbol $*$ may occur several times and does not identify the corresponding vertices.
+
+\begin{lemma}\label{marks}
+A selection meeting all reference edges has exactly $2k-d$ marks. Conversely, every set of $2k-d$ marks of the indicated kinds with no repeated index in either position is realizable as such a selection, provided it fits the external row and column capacities. Two selections with the same marks differ only by a common permutation of the internal labels and independent permutations of the external labels on the two shores.
+\end{lemma}
+\begin{proof}
+Removing the external endpoints from the $2k$ occurrences and counting each repeated internal label once leaves exactly $d$ labels. Each mark accounts for one reduction. Conversely, assign a distinct external row or column for each external occurrence on its own shore. Identify the two occurrences in each internal mark. The remaining internal classes number $d$, and assigning them the labels $0,\ldots,d-1$ in any order gives the required selection. Changing the assignments gives exactly the permutations stated.
+\end{proof}
+
+In particular, a covering list of roots can be generated without enumerating assignments of vertices to a whole family. For an $m\times n$ board set $r=2k-d$. To count labelled patterns with $a$ external rows and $b$ external columns, choose those positions and set $t=r-a-b$. Choose $t$ remaining row and column indices and identify them in pairs. The count is
+\begin{equation}\label{patterns}
+  \binom{k}{a}\binom{k}{b}\binom{k-a}{t}\binom{k-b}{t}t!,
+\end{equation}
+summed over $0\le a\le m-d$, $0\le b\le n-d$, $t\ge0$. In \case{B}, for example, the root of index zero has cells
+\[
+          (0,7),\ (1,8),\ (2,9),\ (3,4),\ (5,6).
+\]
+The external coordinates $7,8,9$ are columns, so the three marks are $(*,0),(*,1),(*,2)$. The score is $4\cdot3+0=12$. Its three external columns remain distinct in all subsequent decisions.
+
+Permute the non-reference colours within equal sizes. For a square one may also exchange the shores, acting on each mark by transposition. For an internal root of a rectangle this last symmetry becomes available \emph{after} Lemma~\ref{inside}, since its exclusion can now be tested on a square. No transposition is used to identify two external patterns of a nonsquare board. Table~\ref{tab:inventory} gives the resulting counts. The labelled column counts mark sets before colour permutations or transposition.
+
+\begin{table}[ht]
+\centering
+\caption{Initial selections for the four assertions. The middle two columns count representatives after symmetry reduction.}\label{tab:inventory}
+\smallskip
+\begin{tabular}{crrrrr}
+\toprule
+Case & Marks per root & Labelled & Internal & External & Total\\
+\midrule
+\case{B}&3&2,620&44&121&165\\
+\case{C}&2&300&12&10&22\\
+\case{D}&3&2,200&25&50&75\\
+\case{E}&4&15,660&17&29&46\\
+\midrule
+& &20,780&98&210&308\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \case{C}, retaining the orientation gives 25 representatives. Of its 15 internal representatives, three are redundant after the square reduction. In the zero-based list in the archive, entries $22,23,24$ are identified with $8,11,9$, respectively. The identities use transposition and relabelling and are checked in \code{ABMirrorCD}. Representatives need only cover all cases for the proof to work. The independent enumeration supplied with the paper also checks that the 308 retained entries give one per orbit under the operations just described.
+
+\section{Excluding a root by a certificate}\label{sec:cert}
+
+Fix a root $F$ on its reduced board and let $w_0=w(F)$. The unknowns are the occupied cells of every non-reference colour. For colour $c$, let $q_c$ be its required size. A putative completion must contain the root, satisfy the per-colour matching and size conditions, obey the cap if present, and satisfy the universal condition
+\begin{equation}\label{maximum}
+ \text{Every selection meets all of $\diag$ and has score at most $w_0$.}
+\end{equation}
+Here meeting all of $\diag$ means meeting every one of its edges. In particular, condition~\eqref{maximum} applies to a selection found much later in the search, even if it shares few edges with the root.
+
+\subsection{Local exclusions}
+
+A positive cell is a triple $(c,x,y)$ required to occur. Given a list $S$ of positive cells, the checker can exclude a candidate $(c,x,y)$ for the following reasons.
+\begin{enumerate}
+\item A different positive cell of colour $c$ uses row $x$ or column $y$.
+\item Adding the colour would exceed the cap at $(x,y)$. In \case{D} the reference colour already contributes one at every internal diagonal cell.
+\item There is a disjoint choice $Q$ in $S$ using each of the other non-reference colours once. The proposed edge is disjoint from $Q$, and either the resulting selection misses a reference edge or its score exceeds $w_0$.
+\end{enumerate}
+For the last rule, let $H$ be the internal labels absent from both shores of $Q$. A disjoint candidate must satisfy
+\begin{equation}\label{local}
+      H\subseteq\{x,y\},\qquad
+      w(Q)+K\bigl({\bf1}_{x\ge d}+{\bf1}_{y\ge d}\bigr)
+               +{\bf1}_{x=y<d}\le w_0 .
+\end{equation}
+Both tests are necessary by~\eqref{maximum}. A candidate meeting $Q$ cannot be excluded on the basis of this $Q$.
+
+For example, in the \case{B} root above, omit the last cell $(5,6)$. The four other cells already score twelve and leave $H=\{5,6\}$. Of the cells disjoint from these four, only $(5,6)$ and $(6,5)$ can belong to the last colour. This conclusion concerns just the disjoint cells. The last colour must also have edges meeting the four chosen cells if it is to reach its quota.
+
+\subsection{Covers and new labels}
+
+For a colour $c$ choose a set $R$ of rows and a set $T$ of columns with
+\begin{equation}\label{cover}
+                     \abs R+\abs T<q_c .
+\end{equation}
+At most $\abs R+\abs T$ edges of that colour can meet these lines. There must therefore be a cell of colour $c$ outside the lines. To refute a completion, it is enough to exclude every such cell, either directly or by a child certificate that assumes the cell is positive. The search can choose any sets satisfying~\eqref{cover}. Optimality of the cover plays no role.
+
+To avoid branching over unused coordinates, name all internal labels and all external labels used in $S$. On each shore use an initial segment of labels, say $[u]$ for rows and $[v]$ for columns, where $u,v\ge d$. The cover may charge only named lines. If unnamed rows exist, use $u$ as the first unnamed row, and similarly $v$ for columns. Thus a cell is represented by
+\[
+                     (c,\min(x,u),\min(y,v)).
+\]
+Only in-bounds representatives are used. Swapping an unnamed coordinate with the first unnamed one fixes every positive cell, preserves the reference diagonal and the score, and leaves the cover unchanged. Row and column swaps are independent. A refutation of the representative therefore excludes its full class. This argument moves a single prospective edge by a permutation. It never merges distinct unnamed endpoints in a matching.
+
+\begin{lemma}[Soundness of a cover certificate]\label{sound}
+Suppose a node with positive list $S$ has a cover satisfying~\eqref{cover}. Suppose each representative outside the cover is either excluded under $S$ or has a valid child certificate after it is added to $S$. Then there is no completion satisfying~\eqref{maximum} and containing $S$.
+\end{lemma}
+\begin{proof}
+Induct on the height of the supplied tree. A completion would contain an edge outside the cover. Apply the preceding coordinate swaps to obtain a completion containing its representative and still containing $S$. A local exclusion contradicts its stated justification. Otherwise the child excludes this completion by induction. At a leaf every possibility is excluded without a child.
+\end{proof}
+
+For efficiency, an exclusion can be passed to later tests. The invariant is that the excluded cell is absent in \emph{every} completion containing the present positive list. This property passes from a parent to its children. After proving impossibility with one extra cell, the parent may exclude that cell and its unnamed-label class. Other deductions made under the extra assumption are discarded on return. In particular, one need not assume that an arbitrary cache of exclusions is invariant under the coordinate swaps.
+
+\subsection{The finite verification}
+
+The search produces a sequence of words encoding the cover, the witnesses for local exclusions and the child cells at every node. For clarity, the following is the logical test performed at a node. The implementation evaluates sets of cells together by bit operations.
+
+\begin{quote}\small
+\textsc{Check}$(S,N)$, where $N$ contains exclusions already valid under $S$.
+\begin{enumerate}
+\setlength\itemsep{2pt}
+\item Read the colour and the two sets of lines. Check their scope and~\eqref{cover}.
+\item Check the listed witnesses against $S$. Add justified exclusions to $N$.
+\item For each encoded child cell $a$, check the child on $S\cup\{a\}$ using the valid inherited exclusions. On success add the class of $a$ to the parent's exclusions.
+\item Accept only if every representative outside the lines is now excluded.
+\end{enumerate}
+\end{quote}
+
+The older verifier used for 38 internal roots in \case{B} starts children with empty exclusion sets. Its board has no external labels. The other 270 roots use the inheritance rule. Both checkers have soundness proofs for arbitrary input streams. Failure to decode a successful proof, including exhaustion of the permitted recursion depth, does not certify a root. A successful proof needs only the part of the input it reads. The separate cell-by-cell check of the newer streams also checks exact consumption.
+
+\begin{table}[ht]
+\centering
+\caption{Counts reported for the certificates used by the final theorem. Root numbers are local to their case.}\label{tab:nodes}
+\smallskip
+\begin{tabular}{clrr}
+\toprule
+Case & Indices & Certificates & Nodes\\
+\midrule
+\case{B}&0--164&165&480,465,603\\
+\case{C}&0--21&22&86,335,882\\
+\case{D}&0--74&75&203,843,452\\
+\case{E}&0--45&46&8,848,264\\
+\midrule
+&Total&308&779,493,201\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Proposition~\ref{finite}]
+A counterexample to any row has a maximizing selection, as shown in Section~\ref{sec:roots}. Lemmas~\ref{inside} and~\ref{marks} place it on the indicated board with one of the roots in Table~\ref{tab:inventory}. The selected cells are positive and every selection satisfies~\eqref{maximum}. For each root the corresponding verification in Table~\ref{tab:nodes} accepts a cover certificate. Lemma~\ref{sound} excludes the counterexample. Details identifying the computations and the checker are given in Section~\ref{sec:verify}.
+\end{proof}
+
+This completes the proofs of Theorems~\ref{main} and~\ref{mixed}. The distinction between \case{B} and \case{D} is essential. Reserving an edge in the general problem first gives a restriction on the multiplicity through \case{B}. Only then, on the nine-by-nine board, can the proof use \case{D} with one fewer long colour.
+
+\section{Verification and reproducibility}\label{sec:verify}
+
+\paragraph{Statements.}
+In \code{ABModel.lean} each colour is given by its two endpoint maps on an index set of edges. Each map is injective within its colour. The two vertex types are arbitrary. The statement \code{AB.Goal 7} uses exactly eight indices per colour. The lemma \code{AB.at\_least} allows finite index sets of different sizes, and one can choose finite subsets first for infinite matchings. The lower bound in \code{AB.Trace.SharpSeven} is an existential statement about a family on seven vertices per shore.
+
+The module \code{ABCheckpoint308.lean} imports four proof lists and verifies that none has an outstanding case. In the namespace \code{AB.Trace.Run.Stage308}, the theorem \code{seven} proves \code{AB.Trace.SharpSeven} and \code{upper} is its first projection. For the mixed bound, \code{PackedB165.complete} discharges the premise of \code{PinB.reduction}. The board compression and truncation lemmas then give \code{AB.MixedSix 3}. The file \code{PaperResults.lean} collects these deductions. The mixed lower bound in Section~\ref{sec:four} is also covered by \code{AB.Half.six}.
+
+\paragraph{What is checked.}
+The base archive contains the combinatorial reductions and the smaller cases. The accompanying kernel replay logs cover 144 base modules and seven further modules, the latter relative to the base. The soundness arguments apply to arbitrary certificate data. The search programs supply data to the checkers and need not themselves be correct for the logical implication from successful checking to exclusion.
+
+For the large concrete inputs the proofs use \code{native\_decide} in Lean~4.19.0. The final dependency report lists \code{propext}, \code{Classical.choice}, \code{Quot.sound} and \code{Lean.ofReduceBool}. The last dependency entails trust in the compiler and native evaluation. The kernel replays of the general arguments do not remove this dependency. Some recorded runs used a shared library built from Lean-generated C code. The default rebuild omits this acceleration.
+
+As a cross-check, \code{verifyCells.c} tests cells individually for 270 streams totalling $773{,}265{,}048$ nodes. For the remaining 38 internal \case{B} roots the archive records a separate Python check. The latter records also include six older streams for roots subsequently checked by the newer method. Only the newer stream for each of those six roots contributes to Table~\ref{tab:nodes}.
+
+\paragraph{A complete example.}
+The E12 root in colour order is
+\[ (0,1),\ (1,2),\ (3,4),\ (4,5),\ (6,6),\ (7,7).\]
+ Its score is two. The stream consists of six-byte words. Subtract $35$ from each byte and read the six digits in base $64$, least significant first. The first four words are
+\[
+  16056328,\quad 517,\quad 1,\quad 101990594.
+\]
+The first is $c+8R+65536T$ with $c=0$, row mask $R=1$ and column mask $T=245$. Thus the cover is row zero and columns $0,2,4,5,6,7$. A colour of size eight cannot be covered by these seven lines. The second word is $256\cdot2+5$, announcing two witnesses and five children.
+
+Word $1$ selects the first positive cell $(0,1)$ of colour zero. This excludes all seven outside cells in column one. The last word has base-$64$ digits $2,3,4,5,6$ in reading order. These select the five other colours. Their cells leave label zero uncovered on the reference diagonal. In column three the only disjoint candidates outside the cover are $(2,3)$ and $(5,3)$, and neither hits label zero. This leaves precisely the five cells $(x,3)$ for $x\in\{1,3,4,6,7\}$. Each child refutes the corresponding additional assumption. The five subtrees occupy the half-open byte intervals
+\[
+\begin{gathered}
+{}[30,310674),\quad [310680,535704),\quad [535710,796380),\\
+{}[796386,930606),\quad [930612,1067856).
+\end{gathered}
+\]
+Each interval is preceded by the six-byte encoding of $16x+3$. Successful return from all five children excludes all fourteen cells outside the cover. Lemma~\ref{sound} now excludes E12. The independent script \code{replay\_e12.py} checks every descendant, including the final byte, and reports $23{,}890$ nodes, $106{,}307$ witnesses and maximum depth $17$.
+
+\paragraph{Reproducing the calculation.}
+Unpack \code{AB7-Verification.zip}. On any system with Python~3.10 or later, run \code{python -B replay\_e12.py} for the example, using only the standard library. The option \code{--trace} prints the full derivation. Running \code{python -B audit.py} there reconstructs the mark orbits directly, checks the archive and the scheduled coordinates, and tests the three lower-bound examples. The inventory audit checks recorded hashes and counts separately from certificate replay. See \code{roots.csv} for the stream and Lean source hashes.
+
+For the full verification unpack \code{AB7-Checkpoint-308.zip} into a short path. The manifest specifies inputs and expected hashes so that the large streams can be regenerated. Use PowerShell~7 on Windows, Python~3.10 or later, Clang and Lean~4.19.0 with the matching Mathlib build and its dependencies. Allow at least 120~GB of free space. From the directory containing \code{rebuild.py}, run
+\begin{verbatim}
+python -B rebuild.py --checksums
+python -B rebuild.py --rt D:/lean-runtime --cc clang --jobs 1
+\end{verbatim}
+Replace the example runtime path with the directory containing \code{lean/bin/lean.exe} and \code{mathlib}. The first command checks file integrity only. The second rebuilds the base, regenerates the streams, checks them against the manifest and compiles the proof lists and the final theorem. The portable build of \code{tapeB.c} uses scalar filtering and preserves the original cover order, so AVX-512 is unnecessary. All 38 affected streams were regenerated and matched their archived hashes. The full 308-root result is supported by the staged builds. A fresh rebuild of all 308 roots has not been completed for this edition.
+
+\section{How many colours need the extra edge?}\label{sec:question}
+
+The example in Section~\ref{sec:four} is part of a general obstruction. Its first block uses the alternating cycle from the sharpness example for Drisko's theorem, studied by Aharoni, Kotlar and Ziv~\cite{AKZ2}. The second block lets the sizes of the matchings differ by one.
+
+\begin{proposition}\label{gen}
+Let $n$ and $h$ be nonnegative integers with $2h+2\le n$. On $n+1$ vertices per shore there are $n$ matchings, exactly $h$ of size $n+1$ and all others of size $n$, with no full rainbow.
+\end{proposition}
+\begin{proof}
+Put $m=n-h$. Split each shore into blocks of size $m$ and $h+1$. In the first block give $h+1$ of the short colours the cyclic shift by one and all remaining colours the identity. In the second block, labelled $0,\ldots,h$, give the long colours the identity and every short colour the $h$ edges $(i,i+1)$ for $0\le i<h$. Each long colour has $m+h+1$ edges and each short colour has $m+h$.
+
+A perfect matching in the first block must use only shift edges or only identity edges. The respective numbers of available colours are $h+1$ and $m-1$, both less than $m$. In the second block every perfect matching is the identity, by descending induction from row $h$, and only $h$ colours can supply its edges. A rainbow therefore has size at most $(m-1)+h=n-1$.
+\end{proof}
+
+Taking $h=\floor{n/2}-1$ shows that any sufficient number of long colours is at least $\floor{n/2}$. For $n=6$ this is the exact answer by Theorem~\ref{mixed}. For seven colours let $s$ be the least number of eight-edge matchings that guarantee a full rainbow among seven matchings of size at least seven, with arbitrary shores. Proposition~\ref{gen} and Theorem~\ref{main} give $3\le s\le7$. Does $s=3$ hold? In a counterexample with eight colours of size nine, reserving any edge would force at least $8-s$ other colours to use the two endpoints on distinct edges. Indeed, otherwise at least $s$ colours would keep eight edges and all would keep at least seven.
+
+\paragraph{Author contribution and tools.}
+Lide Su selected the problem, contributed to the mathematical arguments and the analysis of results, identified relevant literature and tools, and provided the computing environment. OpenAI Codex assisted with proof ideas and derivations, search optimization, Lean formalization, evidence checks, literature comparison and manuscript preparation.
+
+\smallskip
+\noindent{\small \copyright\ 2026 Lide Su. Paper and documentation under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Original software under the \href{https://opensource.org/license/mit}{MIT License}. \href{https://github.com/sulide115/AB7-rainbow-matchings}{Source repository}.}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{AB}
+R. Aharoni and E. Berger,
+Rainbow matchings in $r$-partite $r$-graphs,
+\emph{Electron. J. Combin.} \textbf{16} (2009), R119. \doi{10.37236/208}.
+
+\bibitem{ACH}
+R. Aharoni, P. Charbit and D. Howard,
+On a generalization of the Ryser--Brualdi--Stein conjecture,
+\emph{J. Graph Theory} \textbf{78} (2015), 143--156. \doi{10.1002/jgt.21796}.
+
+\bibitem{AKZ}
+R. Aharoni, D. Kotlar and R. Ziv,
+Representation of large matchings in bipartite graphs,
+\emph{SIAM J. Discrete Math.} \textbf{31} (2017), 1726--1731. \doi{10.1137/16M1062958}.
+
+\bibitem{AKZ2}
+R. Aharoni, D. Kotlar and R. Ziv,
+Uniqueness of the extreme cases in theorems of Drisko and Erd\H{o}s--Ginzburg--Ziv,
+\emph{European J. Combin.} \textbf{67} (2018), 222--229. \doi{10.1016/j.ejc.2017.08.008}.
+
+\bibitem{Bad1}
+E. Badalov,
+A two-thirds excess bound for full rainbow matchings in bipartite multigraphs,
+Figshare preprint (2026), v1. \doi{10.6084/m9.figshare.35185450.v1}.
+
+\bibitem{Bad2}
+E. Badalov,
+Two refinements for full rainbow matchings in bipartite multigraphs,
+Figshare preprint (2026), v1. \doi{10.6084/m9.figshare.35201386.v1}.
+
+\bibitem{KZ}
+D. Kotlar and R. Ziv,
+Large matchings in bipartite graphs have a rainbow matching,
+\emph{European J. Combin.} \textbf{38} (2014), 97--101. \doi{10.1016/j.ejc.2013.11.011}.
+
+\bibitem{MPS}
+D. Munh\'a Correia, A. Pokrovskiy and B. Sudakov,
+Short proofs of rainbow matchings results,
+\emph{Int. Math. Res. Not. IMRN} \textbf{2023} (2023), no.~14, 12441--12476. \doi{10.1093/imrn/rnac180}.
+
+\bibitem{P}
+A. Pokrovskiy,
+An approximate version of a conjecture of Aharoni and Berger,
+\emph{Adv. Math.} \textbf{333} (2018), 1197--1241. \doi{10.1016/j.aim.2018.05.036}.
+
+\bibitem{U}
+A. Uyar,
+The Aharoni--Berger Rainbow Matching Conjecture for $n\le6$: Exact Thresholds, Obstruction Classifications, and a Deterministic Global Bound in Lean 4,
+Zenodo preprint (2026), revised December 2026. \doi{10.5281/zenodo.24765080}.
+
+\bibitem{W}
+R. Wdowinski,
+Bounded degree graphs and hypergraphs with no full rainbow matchings,
+\emph{European J. Combin.} \textbf{133} (2026), 104316. \doi{10.1016/j.ejc.2025.104316}.
+\end{thebibliography}
+\end{document}

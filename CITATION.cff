@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the versioned preprint when using this material."
+title: "The Aharoni–Berger rainbow matching conjecture for seven matchings"
+type: software
+authors:
+  - family-names: Su
+    given-names: Lide
+    affiliation: Xinjiang University
+    orcid: "https://orcid.org/0009-0009-5473-4222"
+version: "1.0"
+doi: "10.5281/zenodo.25450205"
+repository-code: "https://github.com/sulide115/AB7-rainbow-matchings"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "The Aharoni–Berger rainbow matching conjecture for seven matchings"
+  authors:
+    - family-names: Su
+      given-names: Lide
+  doi: "10.5281/zenodo.25450205"
+  year: 2026
